@@ -1,0 +1,28 @@
+name: Build PUSIT HOF Reader (Windows)
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'tools/pusit-hof/**'
+      - '.github/workflows/build-pusit-hof-reader.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tools/pusit-hof/requirements.txt
+      - name: Build EXE
+        working-directory: tools/pusit-hof
+        run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name PUSIT_HOF_Reader main.py
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: PUSIT_HOF_Reader-Windows
+          path: tools/pusit-hof/dist/PUSIT_HOF_Reader.exe
